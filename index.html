@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>合作厨房 · 汉堡店</title>
   <style>
     :root { color-scheme: light; }
@@ -11,7 +11,13 @@
       width: 100%; height: 100%;
       margin: 0; padding: 0;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #ece3d5;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-text-size-adjust: 100%;
     }
     body {
       font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
@@ -24,11 +30,201 @@
       height: 100vh;
       background: #ece3d5;
       touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 手机/平板单人触屏控制，桌面端默认完全隐藏 */
+    .touch-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      pointer-events: none;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    }
+    .touch-controls.visible {
+      display: block;
+    }
+    .touch-controls button {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff4d6;
+      background: rgba(20, 24, 30, 0.78);
+      font-family: inherit;
+      font-weight: 800;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.20);
+    }
+    .touch-controls button:active {
+      background: rgba(64, 72, 83, 0.92);
+    }
+
+    .touch-menu {
+      position: absolute;
+      left: calc(12px + env(safe-area-inset-left));
+      top: calc(10px + env(safe-area-inset-top));
+      width: 44px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 11px;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .touch-joystick {
+      position: absolute;
+      left: calc(14px + env(safe-area-inset-left));
+      bottom: calc(58px + env(safe-area-inset-bottom));
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 22, 0.08);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.12);
+      pointer-events: auto;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-joystick-stick {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 62px;
+      height: 62px;
+      margin-left: -31px;
+      margin-top: -31px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+      transform: translate(0, 0);
+      will-change: transform;
+    }
+
+    .touch-actions {
+      position: absolute;
+      right: calc(14px + env(safe-area-inset-right));
+      bottom: calc(58px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .touch-functions {
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .touch-functions button {
+      width: 44px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 9.5px;
+      line-height: 1;
+      background: rgba(20, 24, 30, 0.78);
+    }
+    .touch-action-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .touch-action-row button {
+      border-radius: 50%;
+      pointer-events: auto;
+    }
+    .touch-interact {
+      width: 84px;
+      height: 84px;
+      font-size: 16px;
+      background: rgba(194, 142, 46, 0.78);
+    }
+    .touch-throw {
+      width: 66px;
+      height: 66px;
+      font-size: 14px;
+      background: rgba(67, 84, 105, 0.80);
+    }
+
+    @media (max-width: 370px) {
+      .touch-menu {
+        width: 40px;
+        height: 36px;
+      }
+      .touch-joystick {
+        width: 132px;
+        height: 132px;
+      }
+      .touch-joystick-stick {
+        width: 54px;
+        height: 54px;
+        margin-left: -27px;
+        margin-top: -27px;
+      }
+      .touch-functions button {
+        width: 40px;
+        height: 32px;
+        font-size: 9px;
+      }
+      .touch-interact {
+        width: 74px;
+        height: 74px;
+        font-size: 14px;
+      }
+      .touch-throw {
+        width: 58px;
+        height: 58px;
+        font-size: 12px;
+      }
+    }
+    #touchCreatorInput {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      padding: 0;
+      border: 0;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: -1;
     }
   </style>
 </head>
 <body>
 <canvas id="game" width="960" height="600" aria-label="2D 俯视角双人汉堡厨房游戏"></canvas>
+
+<div id="touchControls" class="touch-controls" aria-hidden="true">
+  <button type="button" id="touchMenu" class="touch-menu">菜单</button>
+  <div class="touch-joystick" id="touchJoystick" aria-label="移动摇杆">
+    <div class="touch-joystick-stick" id="touchJoystickStick"></div>
+  </div>
+  <div class="touch-actions">
+    <div class="touch-functions">
+      <button type="button" id="touchCreator">创造码</button>
+      <button type="button" id="touchShop">商店</button>
+      <button type="button" id="touchUpgrades">成就</button>
+    </div>
+    <div class="touch-action-row">
+      <button type="button" id="touchThrow" class="touch-throw" aria-label="投掷">投掷</button>
+      <button type="button" id="touchInteract" class="touch-interact" aria-label="交互">交互</button>
+    </div>
+  </div>
+</div>
+<input id="touchCreatorInput" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="创造码输入框">
 
 <script>
 (() => {
@@ -51,6 +247,17 @@
   const ctx = canvas.getContext('2d');
   const FONT_STACK = '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif';
   ctx.imageSmoothingQuality = 'high';
+
+  // 仅手机/平板触屏设备启用虚拟按键；桌面键鼠始终不显示
+  const IS_TOUCH_DEVICE = (() => {
+    if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+    const touchSupported = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|Windows Phone/i.test(navigator.userAgent || '');
+    const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const narrow = Math.min(window.innerWidth, window.innerHeight) <= 1100;
+    return touchSupported && (mobileUa || (coarse && narrow));
+  })();
+  if (IS_TOUCH_DEVICE) document.body.classList.add('touch-ui');
 
   // ============================================================
   // 食材 PNG 预加载：与 HTML 同目录（wellcooked）
@@ -408,6 +615,22 @@
 
   function isInfiniteMoney() {
     return infiniteMoney && gameMode === 'real';
+  }
+
+  function touchModeLabel() {
+    if (touchControlMode === 'on') return '是';
+    if (touchControlMode === 'off') return '否';
+    return '自动';
+  }
+
+  function touchControlsLocked() {
+    return isInfiniteMoney() && touchControlMode === 'on';
+  }
+
+  function touchControlsEnabled() {
+    if (touchControlMode === 'off') return false;
+    if (touchControlMode === 'on') return true;
+    return IS_TOUCH_DEVICE;
   }
 
   function formatMoneyDisplay(value) {
@@ -898,7 +1121,9 @@
   let gameMode = 'timer';          // 'timer' | 'real'
   let timerModeSeconds = 300;
   let realStartingMoney = 0;
-  let playerCount = 2;
+  let playerCount = IS_TOUCH_DEVICE ? 1 : 2;
+  // 触屏控制：auto 自动 / on 强制显示 / off 强制隐藏
+  let touchControlMode = 'auto';
   let menuPage = 'main';
   let rebindPlayer = -1;
   let showChinese = true;
@@ -1235,6 +1460,19 @@
     creatorError = '创造码无效';
   }
 
+  function disableCreatorCode() {
+    infiniteMoney = false;
+    creatorInput = '';
+    creatorError = '';
+    uiState = 'none';
+    clearPlayerMovement();
+    if (touchCreatorInput) {
+      touchCreatorInput.value = '';
+      touchCreatorInput.blur();
+    }
+    showMessage('已关闭无限金钱。', '#fff0c7', 2.4);
+  }
+
   function handleCreatorKeyDown(event) {
     event.preventDefault();
     if (event.code === 'Escape') {
@@ -1257,6 +1495,35 @@
     if (event.key && event.key.length === 1 && creatorInput.length < 24) {
       creatorInput += event.key;
       creatorError = '';
+    }
+  }
+
+  function beginInteractPress(player, code) {
+    if (player.interactKeys.has(code)) return;
+    const wasEmpty = player.interactKeys.size === 0;
+    player.interactKeys.add(code);
+    // 必须松开后才能触发下一次点按交互；长按由 interactHeld 持续驱动
+    if (wasEmpty && !player.holdLockedUntilRelease) {
+      player.interactHeld = true;
+      handleInteractPress(player);
+    }
+  }
+
+  function finishInteractRelease(player, code) {
+    if (!player.interactKeys.delete(code)) return;
+    if (player.interactKeys.size !== 0) return;
+    player.interactHeld = false;
+    player.holdLockedUntilRelease = false;
+    if (!player.hold) return;
+    const pendingMove = player.hold.type === 'move' && !player.carry;
+    const moveStation = pendingMove ? player.hold.station : null;
+    const label = player.hold.type === 'wash' ? '洗碗' :
+      (player.hold.type === 'extinguish' ? '灭火' :
+        (player.hold.type === 'move' ? '搬家具' : '切菜'));
+    cancelHold(player, pendingMove ? '' : label + '中断，进度已清零。');
+    if (pendingMove && moveStation && player.active && findTarget(player) === moveStation) {
+      // 短按：没有达到搬家时间，按正常交互处理
+      interact(player, moveStation);
     }
   }
 
@@ -1352,16 +1619,7 @@
 
     const player = players[playerIndex];
     if (!player.active) return;
-    if (player.interactKeys.has(event.code)) return;
-
-    const wasEmpty = player.interactKeys.size === 0;
-    player.interactKeys.add(event.code);
-
-    // 必须松开按键后才能触发下一次点按交互
-    if (wasEmpty && !player.holdLockedUntilRelease) {
-      player.interactHeld = true;
-      handleInteractPress(player);
-    }
+    beginInteractPress(player, event.code);
   });
 
   window.addEventListener('keyup', event => {
@@ -1384,24 +1642,7 @@
     event.preventDefault();
 
     const player = players[playerIndex];
-    if (!player.interactKeys.delete(event.code)) return;
-
-    if (player.interactKeys.size === 0) {
-      player.interactHeld = false;
-      player.holdLockedUntilRelease = false;
-      if (player.hold) {
-        const pendingMove = player.hold.type === 'move' && !player.carry;
-        const moveStation = pendingMove ? player.hold.station : null;
-        const label = player.hold.type === 'wash' ? '洗碗' :
-          (player.hold.type === 'extinguish' ? '灭火' :
-            (player.hold.type === 'move' ? '搬家具' : '切菜'));
-        cancelHold(player, pendingMove ? '' : label + '中断，进度已清零。');
-        if (pendingMove && moveStation && player.active && findTarget(player) === moveStation) {
-          // 短按：没有达到 2 秒搬家时间，按正常交互处理
-          interact(player, moveStation);
-        }
-      }
-    }
+    finishInteractRelease(player, event.code);
   });
 
   window.addEventListener('blur', () => {
@@ -5308,7 +5549,28 @@
     const top = 10;
     const height = 66;
     const count = Math.max(1, orders.length);
-    const hudX = 18;
+    // 触屏模式下的左上角菜单按钮占用顶部安全区，HUD 向右让位
+    const hudX = 18 + (touchControlsEnabled() ? 46 : 0);
+    // 手机竖屏：HUD 只保留金额，订单卡获得完整顶部空间；4 单起自动分两排
+    const compact = IS_TOUCH_DEVICE && screenW < 700;
+    if (compact) {
+      const hudW = Math.min(112, Math.max(96, screenW * 0.27));
+      const gap = 8;
+      const orderGap = 6;
+      const perRow = count > 3 ? 3 : count;
+      const twoRows = count > 3;
+      const orderStart = hudX + hudW + gap;
+      const availW = Math.max(0, screenW - orderStart - 10);
+      let cardW = Math.min(230, (availW - orderGap * (perRow - 1)) / perRow);
+      cardW = Math.max(44, cardW);
+      const total = cardW * perRow + orderGap * (perRow - 1);
+      const orderX = Math.max(orderStart, screenW - 10 - total);
+      return {
+        top, height, hudX, hudW, orderX, orderGap, cardW,
+        compact, twoRows, perRow, rowGap: 6
+      };
+    }
+
     // 订单一多，就把左侧 HUD 稍收窄，给订单卡留出可读空间
     const hudW = Math.min(count > 3 ? 430 : 500, Math.max(360, screenW * 0.45));
     const gap = 14;
@@ -5319,7 +5581,10 @@
     cardW = Math.max(44, cardW);
     const total = cardW * count + orderGap * (count - 1);
     const orderX = Math.max(orderStart, screenW - 18 - total);
-    return { top, height, hudX, hudW, orderX, orderGap, cardW };
+    return {
+      top, height, hudX, hudW, orderX, orderGap, cardW,
+      compact: false, twoRows: false, perRow: count, rowGap: 0
+    };
   }
 
   function drawFrostPanel(x, y, w, h, radius = 11) {
@@ -5351,7 +5616,7 @@
   }
 
   function drawHUD(layout) {
-    const { hudX: x, top: y, hudW: w, height: h } = layout;
+    const { hudX: x, top: y, hudW: w, height: h, compact } = layout;
     drawFrostPanel(x, y, w, h, 12);
     fillRoundRect(x + 17, y + 13, 3, 21, 1.5, 'rgba(255, 210, 102, 0.92)');
 
@@ -5362,8 +5627,15 @@
     ctx.fillText('钱', x + 30, y + 22);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 21px ' + FONT_STACK;
-    ctx.fillText(formatMoneyDisplay(money), x + 62, y + 22);
+    ctx.font = (compact ? '900 18px ' : '900 21px ') + FONT_STACK;
+    ctx.fillText(formatMoneyDisplay(money), x + (compact ? 56 : 62), y + 22);
+
+    if (compact) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '600 8.5px ' + FONT_STACK;
+      ctx.fillText(playerCount === 1 ? '触屏单人' : '双人模式', x + 20, y + 50);
+      return;
+    }
 
     const controlText = getControlText();
     const controlMax = w - 44;
@@ -5504,8 +5776,11 @@
 
   function drawOrders(layout) {
     for (let i = 0; i < orders.length; i++) {
-      const x = layout.orderX + i * (layout.cardW + layout.orderGap);
-      drawOrderCard(orders[i], x, layout.top, layout.cardW, layout.height, i);
+      const row = layout.twoRows ? Math.floor(i / layout.perRow) : 0;
+      const col = layout.twoRows ? i % layout.perRow : i;
+      const x = layout.orderX + col * (layout.cardW + layout.orderGap);
+      const y = layout.top + row * (layout.height + layout.rowGap);
+      drawOrderCard(orders[i], x, y, layout.cardW, layout.height, i);
     }
   }
 
@@ -5808,6 +6083,10 @@
   }
 
   function drawUpgradePanel() {
+    if (IS_TOUCH_DEVICE && screenW < 700) {
+      drawUpgradePanelMobile();
+      return;
+    }
     const w = Math.min(1060, screenW - 24);
     const h = Math.min(700, screenH - 24);
     const x = (screenW - w) / 2;
@@ -6050,7 +6329,9 @@
 
     const confirmX = x + w / 2 - 110;
     const cancelX = x + w / 2 + 15;
-    menuButtons.push({ x: confirmX, y: y + 175, w: 95, h: 34, action: 'creator_confirm' });
+    const creatorConfirmAction = infiniteMoney ? 'creator_disable' : 'creator_confirm';
+    const creatorConfirmLabel = infiniteMoney ? '关闭无限金钱' : '确认';
+    menuButtons.push({ x: confirmX, y: y + 175, w: 95, h: 34, action: creatorConfirmAction });
     fillRoundRect(confirmX, y + 175, 95, 34, 9, '#d8a536');
     ctx.strokeStyle = '#f4d37d';
     ctx.lineWidth = 1;
@@ -6059,7 +6340,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#2b2100';
     ctx.font = '800 12px ' + FONT_STACK;
-    ctx.fillText('确认', confirmX + 47.5, y + 192);
+    ctx.fillText(creatorConfirmLabel, confirmX + 47.5, y + 192);
 
     menuButtons.push({ x: cancelX, y: y + 175, w: 95, h: 34, action: 'close_creator' });
     fillRoundRect(cancelX, y + 175, 95, 34, 9, '#2c3642');
@@ -6069,6 +6350,208 @@
     ctx.fillStyle = '#e8edf3';
     ctx.font = '700 12px ' + FONT_STACK;
     ctx.fillText('关闭', cancelX + 47.5, y + 192);
+  }
+
+  function drawUpgradePanelMobile() {
+    const rows = [
+      {
+        key: 'tipChance', title: '小费概率',
+        values: TIP_CHANCE_RATES.map(rate => Math.round(rate * 100) + '%'),
+        costs: TIP_CHANCE_COSTS
+      },
+      {
+        key: 'tipAmount', title: '小费金额',
+        values: TIP_AMOUNT_VALUES.map(value => formatMoney(value)),
+        costs: TIP_AMOUNT_COSTS
+      },
+      {
+        key: 'patience', title: '顾客耐心',
+        values: ['3/4/5分', '4/5/6分', '5/6/7分'],
+        costs: CUSTOMER_PATIENCE_COSTS
+      },
+      {
+        key: 'orderCap', title: '订单上限',
+        values: ['3单', '4单', '5单', '6单'],
+        costs: CUSTOMER_ORDER_CAP_COSTS,
+        bottom: level => level === 0 ? '初始' : formatMoney(CUSTOMER_ORDER_CAP_COSTS[level - 1]) + ' · ' + (5 + level) + '分'
+      },
+      {
+        key: 'cook', title: '煮锅速度',
+        values: COOK_UPGRADE_TIMES.map(seconds => seconds + '秒'),
+        costs: COOK_UPGRADE_COSTS
+      },
+      {
+        key: 'burn', title: '烧焦时间',
+        values: BURN_UPGRADE_TIMES.map(seconds => seconds + '秒'),
+        costs: BURN_UPGRADE_COSTS
+      },
+      {
+        key: 'chop', title: '切菜板',
+        values: ['2秒', '1秒', '自动1秒'],
+        costs: CHOP_UPGRADE_COSTS
+      },
+      {
+        key: 'wash', title: '洗水池',
+        values: ['3秒', '2秒', '自动1秒'],
+        costs: WASH_UPGRADE_COSTS
+      },
+      {
+        key: null, title: '预留升级线', placeholder: true,
+        values: ['暂未开放'], costs: []
+      }
+    ];
+
+    const w = Math.max(320, screenW - 16);
+    const h = screenH - 16;
+    const x = (screenW - w) / 2;
+    const y = 8;
+    drawSolidPanel(x, y, w, h, 14, '#1a1e24', '#46515f');
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff4d6';
+    ctx.font = '800 18px ' + FONT_STACK;
+    ctx.fillText('成就升级树', x + 16, y + 24);
+    ctx.fillStyle = '#9aa7b4';
+    ctx.font = '600 8px ' + FONT_STACK;
+    ctx.fillText('点击发光节点购买 · 按 C 或退出键关闭', x + 16, y + 43);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 11px ' + FONT_STACK;
+    ctx.fillText('营业额 ' + formatMoneyDisplay(money), x + w - 100, y + 43);
+
+    menuButtons.push({ x: x + w - 82, y: y + 12, w: 70, h: 26, action: 'close_upgrades' });
+    fillRoundRect(x + w - 82, y + 12, 70, 26, 8, '#2b3541');
+    ctx.strokeStyle = '#637587';
+    ctx.lineWidth = 1;
+    roundRectPath(x + w - 82, y + 12, 70, 26, 8);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e9eff5';
+    ctx.font = '700 9px ' + FONT_STACK;
+    ctx.fillText('关闭', x + w - 47, y + 25.5);
+
+    const nodeGap = 4;
+    const branchGap = 6;
+    const perRow = 3;
+    const nodeRowsTotal = rows.reduce((sum, row) => sum + Math.ceil(row.values.length / perRow), 0);
+    const multiRowBranches = rows.filter(row => Math.ceil(row.values.length / perRow) > 1).length;
+    const footerH = 38;
+    const nodeH = Math.max(24, Math.min(44,
+      (h - 104 - footerH - branchGap * (rows.length - 1) - nodeGap * multiRowBranches) / nodeRowsTotal));
+
+    const trunkX = x + 42;
+    const titleX = x + 54;
+    const nodeStart = x + 146;
+    const nodeEnd = x + w - 14;
+    const nodeW = Math.max(48, (nodeEnd - nodeStart - nodeGap * (perRow - 1)) / perRow);
+    const branchHeights = rows.map(row => {
+      const count = row.values.length;
+      const nodeRows = Math.ceil(count / perRow);
+      return nodeRows * nodeH + (nodeRows - 1) * nodeGap;
+    });
+    const rowsTop = y + 104;
+    const totalRowsH = branchHeights.reduce((sum, value) => sum + value, 0) + branchGap * (rows.length - 1);
+    const lastRowCenter = rowsTop + totalRowsH - branchHeights[branchHeights.length - 1] / 2;
+
+    // 左侧主干
+    ctx.strokeStyle = '#586778';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(trunkX, y + 88);
+    ctx.lineTo(trunkX, lastRowCenter);
+    ctx.stroke();
+    fillRoundRect(x + 6, y + 64, 72, 24, 7, '#2a3a46');
+    ctx.strokeStyle = '#7d9bb0';
+    ctx.lineWidth = 1.2;
+    roundRectPath(x + 6, y + 64, 72, 24, 7);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d8ecf6';
+    ctx.font = '800 9px ' + FONT_STACK;
+    ctx.fillText('成就主干', x + 42, y + 76.5);
+
+    let branchY = rowsTop;
+    for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+      const row = rows[rowIndex];
+      const branchH = branchHeights[rowIndex];
+      const centerY = branchY + branchH / 2;
+      const current = row.key ? upgrades[row.key] : 0;
+      const nodeRows = Math.ceil(row.values.length / perRow);
+
+      // 分支线
+      ctx.strokeStyle = '#4d5b6b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(trunkX, centerY);
+      ctx.lineTo(titleX - 2, centerY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(trunkX, centerY, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#7890a5';
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = row.placeholder ? '#778391' : '#e1e9f0';
+      ctx.font = '800 9.5px ' + FONT_STACK;
+      ctx.fillText(row.title, titleX, centerY);
+
+      for (let nr = 0; nr < nodeRows; nr++) {
+        const rowCenter = branchY + nr * (nodeH + nodeGap) + nodeH / 2;
+        ctx.strokeStyle = '#3d4855';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(nodeStart - 5, rowCenter);
+        ctx.lineTo(nodeEnd, rowCenter);
+        ctx.stroke();
+
+        for (let c = 0; c < perRow; c++) {
+          const i = nr * perRow + c;
+          if (i >= row.values.length) break;
+          const nodeX = nodeStart + c * (nodeW + nodeGap);
+          let state = 'future';
+          if (row.placeholder) {
+            state = 'placeholder';
+          } else if (i === current) {
+            state = 'current';
+          } else if (i === current + 1) {
+            state = 'next';
+          } else if (i < current) {
+            state = 'owned';
+          }
+          const isNext = !row.placeholder && i === current + 1;
+          const cost = row.placeholder
+            ? ''
+            : (row.bottom ? row.bottom(i) : (i === 0 ? '初始' : formatMoney(row.costs[i - 1])));
+          drawUpgradeNode(
+            nodeX,
+            rowCenter - nodeH / 2,
+            nodeW,
+            nodeH,
+            row.placeholder ? null : i,
+            state,
+            row.values[i],
+            cost,
+            isNext ? 'upgrade_' + row.key : null
+          );
+        }
+      }
+      branchY += branchH + branchGap;
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (menuNotice) {
+      ctx.fillStyle = '#ffe8a8';
+      ctx.font = '700 9px ' + FONT_STACK;
+      ctx.fillText(menuNotice, x + w / 2, y + h - 13);
+    } else {
+      ctx.fillStyle = '#71808f';
+      ctx.font = '600 8px ' + FONT_STACK;
+      ctx.fillText('点击发光的下一级节点升级。', x + w / 2, y + h - 13);
+    }
   }
 
   function clearPlayerMovement() {
@@ -6438,7 +6921,7 @@
 
       if (menuPage === 'settings') {
         const w = Math.min(540, screenW - 36);
-        const h = 420;
+        const h = 468;
         const x = (screenW - w) / 2;
         const y = (screenH - h) / 2;
         drawFrostPanel(x, y, w, h, 16);
@@ -6454,32 +6937,38 @@
         drawMenuButton(bx, y + 176, bw, 32,
           '显示食材中文名：' + (showChinese ? '是' : '否'),
           'toggle_chinese');
+        drawMenuButton(bx, y + 214, bw, 32,
+          '触屏控制：' + touchModeLabel() + (touchControlsLocked() ? '（创造码锁定）' : ''),
+          'cycle_touch_mode');
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
         ctx.font = '700 10px ' + FONT_STACK;
-        ctx.fillText('更改交互键', bx, y + 230);
+        ctx.fillText('更改交互键', bx, y + 270);
 
         const boxW = (bw - 14) / 2;
-        drawMenuButton(bx, y + 246, boxW, 34,
+        drawMenuButton(bx, y + 286, boxW, 34,
           '玩家1交互键 [' + interactBindings[0].label + ']', 'rebind_0');
-        drawMenuButton(bx + boxW + 14, y + 246, boxW, 34,
+        drawMenuButton(bx + boxW + 14, y + 286, boxW, 34,
           '玩家2交互键 [' + interactBindings[1].label + ']', 'rebind_1');
-        drawMenuButton(bx, y + 302, bw, 36, '返回', 'back_main');
+        drawMenuButton(bx, y + 338, bw, 36, '返回', 'back_main');
 
         if (rebindPlayer >= 0) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffe8a8';
           ctx.font = '700 10px ' + FONT_STACK;
-          ctx.fillText('请按下新按键（玩家' + (rebindPlayer + 1) + '），按退出键取消', screenW / 2, y + 356);
+          ctx.fillText('请按下新按键（玩家' + (rebindPlayer + 1) + '），按退出键取消', screenW / 2, y + 398);
         } else {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.40)';
           ctx.font = '600 8.5px ' + FONT_STACK;
-          ctx.fillText('设置会保留到后续开局', screenW / 2, y + 356);
+          ctx.fillText('自动：触屏设备显示 · 是：始终显示 · 否：始终隐藏', screenW / 2, y + 398);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.font = '600 8.5px ' + FONT_STACK;
+          ctx.fillText('创造码开启且选“是”时，触屏按键锁定显示', screenW / 2, y + 416);
         }
         drawMenuNotice();
         return;
@@ -6546,6 +7035,10 @@
       confirmCreatorCode();
       return;
     }
+    if (action === 'creator_disable') {
+      disableCreatorCode();
+      return;
+    }
     if (action === 'close_creator') {
       closeCreatorPanel();
       return;
@@ -6591,6 +7084,12 @@
       setMenuNotice(showChinese ? '已显示食材/物品中文名。' : '已隐藏中文食材/物品名。');
       return;
     }
+    if (action === 'cycle_touch_mode') {
+      touchControlMode = touchControlMode === 'auto' ? 'on' : (touchControlMode === 'on' ? 'off' : 'auto');
+      setMenuNotice('触屏控制已设为「' + touchModeLabel() + '」。' +
+        (touchControlsLocked() ? '创造码锁定显示。' : ''));
+      return;
+    }
     if (action === 'toggle_achievements') {
       if (gameMode !== 'real') {
         setMenuNotice('成就系统仅在真实模拟模式可用。');
@@ -6632,6 +7131,20 @@
     const cx = event.clientX - rect.left;
     const cy = event.clientY - rect.top;
     if (uiState === 'none') {
+      if (shopOpen && IS_TOUCH_DEVICE) {
+        event.preventDefault();
+        if (shopView && cx >= shopView.x && cx <= shopView.x + shopView.w &&
+            cy >= shopView.y && cy <= shopView.y + shopView.h) {
+          touchShopDrag = {
+            pointerId: event.pointerId,
+            startY: event.clientY,
+            startScroll: shopScroll,
+            moved: false
+          };
+          try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+        }
+        return;
+      }
       if (shopOpen && handleShopClick(cx, cy)) event.preventDefault();
       return;
     }
@@ -6702,11 +7215,314 @@
     drawStatusBar();
     drawShopSidebar();
     drawMenu();
+    updateTouchUI();
+  }
+
+  // ============================================================
+  // 手机 / 平板单人触屏控制
+  // ============================================================
+  const touchPointers = new Map();
+  const touchRoot = document.getElementById('touchControls');
+  const touchJoystick = document.getElementById('touchJoystick');
+  const touchJoystickStick = document.getElementById('touchJoystickStick');
+  const touchInteract = document.getElementById('touchInteract');
+  const touchThrow = document.getElementById('touchThrow');
+  const touchCreatorInput = document.getElementById('touchCreatorInput');
+  let lastTouchThrowAt = 0;
+  let touchShopDrag = null;
+  let joystickTouchId = null;
+  let joystickMousePointerId = null;
+  let joystickDirs = { up: false, down: false, left: false, right: false };
+
+  function focusTouchCreatorInput() {
+    if (!touchControlsEnabled() || uiState !== 'creator' || !touchCreatorInput) return;
+    if (infiniteMoney) return;
+    touchCreatorInput.value = creatorInput;
+    try { touchCreatorInput.focus({ preventScroll: true }); }
+    catch (err) { try { touchCreatorInput.focus(); } catch (err2) { /* 忽略 */ } }
+  }
+
+  function touchControlsShouldShow() {
+    return touchControlsEnabled() && uiState === 'none' && !shopOpen && !gameOver;
+  }
+
+  function releaseTouchPointer(pointerId) {
+    const release = touchPointers.get(pointerId);
+    if (!release) return;
+    touchPointers.delete(pointerId);
+    release();
+  }
+
+  function releaseAllTouchControls() {
+    if (touchPointers.size) {
+      const releases = Array.from(touchPointers.values());
+      touchPointers.clear();
+      for (const release of releases) release();
+    }
+    resetTouchJoystick();
+  }
+
+  function updateTouchUI() {
+    if (!touchRoot) return;
+    const visible = touchControlsShouldShow();
+    touchRoot.classList.toggle('visible', visible);
+    touchRoot.classList.toggle('locked', touchControlsLocked());
+    touchRoot.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    if (!shopOpen) touchShopDrag = null;
+    if (!visible) resetTouchJoystick();
+    if (uiState !== 'creator' && touchCreatorInput && document.activeElement === touchCreatorInput) {
+      touchCreatorInput.blur();
+      touchCreatorInput.value = '';
+    }
+  }
+
+  function bindTouchHold(button, onDown, onUp) {
+    if (!button) return;
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      if (!touchControlsShouldShow() || touchPointers.has(event.pointerId)) return;
+      touchPointers.set(event.pointerId, onUp);
+      try { button.setPointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+      onDown(event);
+    });
+    button.addEventListener('pointerup', event => {
+      event.preventDefault();
+      releaseTouchPointer(event.pointerId);
+    });
+    button.addEventListener('pointercancel', event => {
+      event.preventDefault();
+      releaseTouchPointer(event.pointerId);
+    });
+    button.addEventListener('lostpointercapture', event => {
+      releaseTouchPointer(event.pointerId);
+    });
+    button.addEventListener('contextmenu', event => event.preventDefault());
+    button.addEventListener('dragstart', event => event.preventDefault());
+  }
+
+  function bindTouchTap(button, action) {
+    if (!button) return;
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      if (!touchControlsShouldShow()) return;
+      releaseAllTouchControls();
+      action();
+    });
+    button.addEventListener('contextmenu', event => event.preventDefault());
+  }
+
+  function resetTouchJoystick() {
+    joystickTouchId = null;
+    joystickMousePointerId = null;
+    if (touchJoystickStick) touchJoystickStick.style.transform = 'translate(0px, 0px)';
+    const hadDirection = joystickDirs.up || joystickDirs.down || joystickDirs.left || joystickDirs.right;
+    joystickDirs = { up: false, down: false, left: false, right: false };
+    if (hadDirection && players[0]) {
+      for (const dir of ['up', 'down', 'left', 'right']) players[0].controls[dir] = false;
+    }
+  }
+
+  function applyJoystickDirection(nx, ny, dead) {
+    const player = players[0];
+    if (!player) return;
+    const threshold = 0.34;
+    const next = dead
+      ? { up: false, down: false, left: false, right: false }
+      : {
+        up: ny < -threshold,
+        down: ny > threshold,
+        left: nx < -threshold,
+        right: nx > threshold
+      };
+    for (const dir of ['up', 'down', 'left', 'right']) {
+      if (joystickDirs[dir] !== next[dir]) player.controls[dir] = next[dir];
+    }
+    joystickDirs = next;
+  }
+
+  function updateTouchJoystickAt(clientX, clientY) {
+    if (!touchJoystick) return;
+    const rect = touchJoystick.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const maxRadius = rect.width * 0.29;
+    const dx = clientX - centerX;
+    const dy = clientY - centerY;
+    const distance = Math.hypot(dx, dy);
+    const safeDistance = Math.min(distance, maxRadius);
+    const nx = distance > 0.001 ? dx / distance : 0;
+    const ny = distance > 0.001 ? dy / distance : 0;
+    if (touchJoystickStick) {
+      touchJoystickStick.style.transform = 'translate(' + (nx * safeDistance).toFixed(1) + 'px, ' +
+        (ny * safeDistance).toFixed(1) + 'px)';
+    }
+    applyJoystickDirection(nx, ny, distance < maxRadius * 0.18);
+  }
+
+  function findTouch(touchList, id) {
+    for (let i = 0; i < touchList.length; i++) {
+      if (touchList[i].identifier === id) return touchList[i];
+    }
+    return null;
+  }
+
+  function initTouchJoystick() {
+    if (!touchJoystick) return;
+    touchJoystick.addEventListener('touchstart', event => {
+      event.preventDefault();
+      if (!touchControlsShouldShow() || joystickTouchId !== null) return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      joystickTouchId = touch.identifier;
+      updateTouchJoystickAt(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    window.addEventListener('touchmove', event => {
+      if (joystickTouchId === null) return;
+      const touch = findTouch(event.touches, joystickTouchId);
+      if (!touch) return;
+      event.preventDefault();
+      updateTouchJoystickAt(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    const endTouch = event => {
+      if (joystickTouchId === null) return;
+      if (!findTouch(event.changedTouches, joystickTouchId)) return;
+      event.preventDefault();
+      resetTouchJoystick();
+    };
+    window.addEventListener('touchend', endTouch, { passive: false });
+    window.addEventListener('touchcancel', endTouch, { passive: false });
+
+    // 电脑端开启“强制显示”时，用鼠标也能拖动摇杆测试
+    touchJoystick.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') return;
+      event.preventDefault();
+      if (!touchControlsShouldShow() || joystickMousePointerId !== null) return;
+      joystickMousePointerId = event.pointerId;
+      try { touchJoystick.setPointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+      updateTouchJoystickAt(event.clientX, event.clientY);
+    });
+    window.addEventListener('pointermove', event => {
+      if (joystickMousePointerId === null || event.pointerId !== joystickMousePointerId) return;
+      event.preventDefault();
+      updateTouchJoystickAt(event.clientX, event.clientY);
+    });
+    window.addEventListener('pointerup', event => {
+      if (joystickMousePointerId !== null && event.pointerId === joystickMousePointerId) resetTouchJoystick();
+    });
+    window.addEventListener('pointercancel', event => {
+      if (joystickMousePointerId !== null && event.pointerId === joystickMousePointerId) resetTouchJoystick();
+    });
+  }
+
+  function initTouchControls() {
+    if (!touchRoot) return;
+    initTouchJoystick();
+
+    bindTouchHold(
+      touchInteract,
+      () => {
+        const player = players[0];
+        if (!player.active) return;
+        beginInteractPress(player, 'TouchInteract');
+      },
+      () => {
+        finishInteractRelease(players[0], 'TouchInteract');
+      }
+    );
+
+    bindTouchHold(
+      touchThrow,
+      () => {
+        const player = players[0];
+        if (!player.active || player.throwHeld) return;
+        const now = performance.now();
+        if (now - lastTouchThrowAt < 220) return;
+        lastTouchThrowAt = now;
+        player.throwHeld = true;
+        handleThrowPress(player);
+      },
+      () => {
+        players[0].throwHeld = false;
+      }
+    );
+
+    bindTouchTap(document.getElementById('touchMenu'), () => handleEscape());
+    bindTouchTap(document.getElementById('touchCreator'), () => {
+      toggleCreatorPanel();
+      focusTouchCreatorInput();
+    });
+    bindTouchTap(document.getElementById('touchShop'), () => toggleShopSidebar());
+    bindTouchTap(document.getElementById('touchUpgrades'), () => toggleUpgradePanel());
+
+    if (touchCreatorInput) {
+      touchCreatorInput.addEventListener('input', () => {
+        if (uiState !== 'creator') return;
+        creatorInput = touchCreatorInput.value.slice(0, 24);
+        creatorError = '';
+      });
+      touchCreatorInput.addEventListener('keydown', event => {
+        event.stopPropagation();
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          confirmCreatorCode();
+          touchCreatorInput.value = creatorInput;
+          if (uiState !== 'creator') touchCreatorInput.blur();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          closeCreatorPanel();
+          touchCreatorInput.value = '';
+          touchCreatorInput.blur();
+        }
+      });
+    }
+
+    // 任何手指抬起/取消、窗口失焦、页面隐藏，都必须释放，避免粘滞
+    window.addEventListener('pointerup', event => releaseTouchPointer(event.pointerId));
+    window.addEventListener('pointercancel', event => releaseTouchPointer(event.pointerId));
+    window.addEventListener('pointermove', event => {
+      if (!touchShopDrag || event.pointerId !== touchShopDrag.pointerId) return;
+      const dy = event.clientY - touchShopDrag.startY;
+      if (Math.abs(dy) > 8) touchShopDrag.moved = true;
+      if (touchShopDrag.moved) {
+        shopScroll = clamp(touchShopDrag.startScroll - dy / 70, 1, getShopCenterMax());
+        event.preventDefault();
+      }
+    }, { passive: false });
+    window.addEventListener('pointerup', event => {
+      if (!touchShopDrag || event.pointerId !== touchShopDrag.pointerId) return;
+      const drag = touchShopDrag;
+      touchShopDrag = null;
+      event.preventDefault();
+      if (!drag.moved) {
+        const rect = canvas.getBoundingClientRect();
+        handleShopClick(event.clientX - rect.left, event.clientY - rect.top);
+      }
+    });
+    window.addEventListener('pointercancel', event => {
+      if (touchShopDrag && event.pointerId === touchShopDrag.pointerId) {
+        touchShopDrag = null;
+      }
+    });
+    window.addEventListener('blur', releaseAllTouchControls);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseAllTouchControls();
+    });
+
+    // 禁止长按菜单、禁止页面触摸滚动/缩放
+    document.addEventListener('contextmenu', event => {
+      if (IS_TOUCH_DEVICE) event.preventDefault();
+    }, { capture: true });
+    document.addEventListener('touchmove', event => {
+      if (IS_TOUCH_DEVICE) event.preventDefault();
+    }, { passive: false });
   }
 
   // ============================================================
   // 启动
   // ============================================================
+  initTouchControls();
   resetGame(300);
   showMessage(
     '订单为面包 + 随机配料（肉饼 0~2 份）；ESC 打开模式/玩家/设置菜单；按订单精准上菜。',
